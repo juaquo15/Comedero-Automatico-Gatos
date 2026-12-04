@@ -28,7 +28,7 @@ El plan completo, las fases y los requisitos para el diseño físico están en *
 | Firmware de la ESP32-CAM: WiFi, `/capture`, `/status` (`esp32cam-fw/`) | ✅ Probado |
 | `/open` y `/close` moviendo el servo desde la ESP32-CAM | ⏳ Esperando los capacitores |
 | Collector de fotos para el entrenamiento (`collector/`) | ✅ Probado contra la placa |
-| Prueba de velocidad de una red neuronal en la ESP32-CAM (`nn-bench/`) | 🔧 Compila; falta correrla en la placa |
+| Prueba de velocidad de una red neuronal en la ESP32-CAM (`nn-bench/`) | ✅ Factible: **97 ms** por foto |
 | Reconocimiento de Wiwi y Ayaya | 📋 Falta reunir fotos |
 | Capota y compuerta impresas en 3D | 📋 En diseño |
 
@@ -155,11 +155,47 @@ python3 collector.py --url http://<ip> --intervalo 3 --solo-cambios --salida fot
 - **Pesos aleatorios:** los modelos tienen pesos al azar, porque lo que se mide es la velocidad, no la precisión.
 - **Por qué ESP-IDF:** se usa ESP-IDF en vez de Arduino para aprovechar **ESP-NN**, los kernels optimizados de Espressif.
 
+**Resultados** en la ESP32-CAM, 240 MHz, ESP-IDF 6.1 con ESP-NN y entrada de 96×96×3 en int8:
+
+| Modelo | Tamaño | Área de trabajo | En RAM interna | En PSRAM |
+|---|---|---|---|---|
+| **MobileNetV1 α 0.25** | 287 KB | 98 KB | **97 ms** | 715 ms |
+| MobileNetV1 α 0.50 | 940 KB | 171 KB | no cabe | 3930 ms |
+| MobileNetV2 α 0.35 | 586 KB | 215 KB | no cabe | 1315 ms |
+
+**Conclusión:** la IA en la placa es factible.
+- **El modelo elegido:** la MobileNetV1 α 0.25 decide en una décima de segundo, muy por debajo de la meta de 2 s.
+- **Si no cabe en la RAM interna:** en el firmware final la WiFi y la cámara también ocupan esa memoria. Aun así, en PSRAM tarda 0,7 s, que también sirve.
+- **Lo que falta medir:** la precisión, que depende de las fotos reales de Wiwi y Ayaya.
+- **Por qué no se usa softmax:** los modelos de prueba no llevan esa capa, porque con pesos al azar su cuantización aborta TFLite Micro. Es un cálculo trivial que se aplica en C.
+
 ```bash
 uv venv -p 3.13 ml/.venv && uv pip install -p ml/.venv/bin/python tensorflow-cpu
 ml/.venv/bin/python ml/modelos_prueba.py nn-bench/modelos
 cd nn-bench && pio run -t upload && pio device monitor
 ```
+
+## Laboratorio de entrenamiento
+
+Para elegir el modelo experimentando, en un notebook de Jupyter:
+
+1. Pon las fotos y los videos de cada gato en `fotos-gatos/wiwi/`, `fotos-gatos/ayaya/` y `fotos-gatos/vacio/`. La carpeta no se sube a git.
+2. Prepara el dataset y abre el laboratorio:
+   ```bash
+   ml/.venv/bin/python ml/preparar.py     # saca fotogramas de los videos y achica todo
+   ml/.venv/bin/jupyter lab ml/laboratorio.ipynb
+   ```
+3. En el notebook:
+   - **Una celda con todos los parámetros:** tipo de modelo, `alpha`, resolución, cada aumento de datos, épocas, *learning rate* y separación por origen.
+   - **Cada corrida se guarda** en `ml/experimentos/`, con su modelo int8 y su `.h` para el firmware.
+   - **Comparación de todas las corridas:** una tabla y un gráfico de acierto frente a tiempo estimado en la ESP32-CAM, que indica si el modelo cabe o no en la RAM interna.
+4. Prueba el modelo elegido con fotos sueltas o en vivo desde la placa:
+   ```bash
+   ml/.venv/bin/python ml/probar.py foto.jpg
+   ml/.venv/bin/python ml/probar.py --url http://<ip>
+   ```
+
+La lógica está en `ml/comedero_ml.py`. `ml/APRENDER.md` explica los conceptos que aparecen en cada experimento.
 
 ## Lo que aprendimos en el camino
 

@@ -1,2 +1,6 @@
 .venv/
 modelos/*.tflite
+datos/
+salida/
+experimentos/
+.ipynb_checkpoints/

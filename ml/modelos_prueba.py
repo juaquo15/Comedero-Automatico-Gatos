@@ -17,7 +17,9 @@ CLASES = 3  # wiwi, ayaya, vacio
 def build(kind: str, alpha: float) -> tf.keras.Model:
     app = tf.keras.applications.MobileNet if kind == "v1" else tf.keras.applications.MobileNetV2
     base = app(input_shape=(SIZE, SIZE, 3), alpha=alpha, include_top=False, weights=None, pooling="avg")
-    out = tf.keras.layers.Dense(CLASES, activation="softmax")(base.output)
+    # Sin softmax: con pesos al azar su cuantización da una escala inválida y TFLM aborta.
+    # Es una operación trivial (3 valores) que se puede aplicar después en C.
+    out = tf.keras.layers.Dense(CLASES)(base.output)
     return tf.keras.Model(base.input, out)
 
 

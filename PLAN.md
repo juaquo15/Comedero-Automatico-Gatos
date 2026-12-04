@@ -16,6 +16,7 @@
 | `uno-servo-test/` | ✅ Probado: el servo se mueve |
 | `esp32cam-fw/` | ✅ WiFi, `/capture` y `/status` probados. ⏳ `/open` y `/close` con el servo, sin probar |
 | `collector/` | ✅ Probado contra la placa: guarda fotos y detecta cambios |
+| `nn-bench/` | ✅ Red neuronal factible: MobileNetV1 α 0.25, 96×96 RGB int8, **97 ms** en RAM interna y 715 ms en PSRAM |
 | `docs/capota-3d.html` | ✅ Simulación 3D del mecanismo (medidas estimadas) |
 | Capacitores | ⏳ Por llegar |
 | Medidas reales del dispensador | ⏳ Pendiente |
