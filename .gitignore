@@ -1,0 +1,22 @@
+# PlatformIO
+.pio/
+.vscode/
+
+# Credenciales WiFi (cada firmware trae su secrets.example.h)
+secrets.h
+
+# Collector
+__pycache__/
+.venv/
+fotos/
+
+# ESP-IDF (nn-bench)
+managed_components/
+dependencies.lock
+sdkconfig.esp32cam
+sdkconfig.old
+# Modelos generados (se regeneran con ml/modelos_prueba.py)
+nn-bench/modelos/
+
+# Fotos del producto sacadas de MercadoLibre (son del vendedor)
+fotos comedero/

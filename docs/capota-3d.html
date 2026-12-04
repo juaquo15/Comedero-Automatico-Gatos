@@ -1,0 +1,306 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body><title>Capota del comedero</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a maker's design preview for a home project
+   IDEA a product render/turntable of the 3D-printed hood mounted on the real feeder
+   PICTURE the live 3D scene: feeder, bowl, hood, rotating door, servo, ESP32-CAM and its view cone, a cat walking in
+   COLOUR white ground, near-black ink, Wiwi orange #e8731a leads, carey brown #5a3a28 supports, grey for the feeder
+   TYPE Archivo wide 800 titles + Archivo text
+   LAYOUT laptop: title row, then 3D stage left (~70%) and control panel right; phone: title, stage, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f2f2f2);--muted:light-dark(#5c5c5c,#b0b0b0);--line:light-dark(#e2e2e2,#2e2e2e);--panel:light-dark(#f6f5f3,#1b1b1b);--orange:#e8731a;--carey:light-dark(#5a3a28,#c9a183);--stage:light-dark(#eef0f2,#1d2024)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:20px 28px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1400px;margin:0 auto}
+h1{font-stretch:115%;font-weight:800;font-size:clamp(28px,4vw,42px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px}
+.lede{color:var(--muted);margin:0 0 18px;max-width:70ch}
+.grid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1fr) 330px}}
+.stage{position:relative;height:clamp(420px,68vh,680px);border-radius:14px;overflow:hidden;background:var(--stage);border:1px solid var(--line)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.status{position:absolute;left:12px;bottom:12px;right:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;pointer-events:none}
+.pill{background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}
+.pill b{color:var(--orange)}
+.hint{position:absolute;right:12px;top:12px;font-size:13px;color:var(--muted);background:color-mix(in srgb,var(--bg) 80%,transparent);padding:4px 10px;border-radius:8px;pointer-events:none}
+aside{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h2{font-size:17px;font-weight:700;margin:0 0 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;flex:1 1 auto}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+button.wiwi{background:var(--orange);border-color:var(--orange);color:#1a0d00}
+button.ayaya{background:#3b2619;border-color:#3b2619;color:#f6dcc3}
+button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+label.sl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:15px;margin-bottom:10px}
+label.sl span{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--orange);height:28px}
+label.ck{display:flex;gap:8px;align-items:center;font-size:15px;min-height:32px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--orange)}
+.legend{list-style:none;margin:0;padding:0;font-size:15px;display:grid;gap:6px}
+.legend li{display:flex;gap:10px;align-items:baseline}
+.sw{flex:0 0 12px;height:12px;border-radius:3px;transform:translateY(1px)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+</style>
+
+<div class="band">
+  <h1>Capota del comedero</h1>
+  <p class="lede">Una cubierta impresa en 3D encierra el plato y la salida del pienso. Una compuerta curva gira de lado y tapa la abertura: se abre solo cuando la cámara reconoce al dueño del comedero.</p>
+  <div class="grid">
+    <div class="stage" id="stage">
+      <canvas id="cv"></canvas>
+      <div class="hint">Arrastra para girar · rueda o pellizco para acercar</div>
+      <div class="status"><div class="pill" id="st1">Compuerta: <b>cerrada</b></div><div class="pill" id="st2">Esperando gato</div></div>
+    </div>
+    <aside>
+      <div class="card">
+        <h2>Simular una visita</h2>
+        <div style="margin-bottom:10px;font-size:15px">Este comedero es de:</div>
+        <div class="seg" style="margin-bottom:12px"><button id="ownW" aria-pressed="true">Wiwi</button><button id="ownA" aria-pressed="false">Ayaya</button></div>
+        <div class="row"><button class="wiwi" id="goW">Llega Wiwi</button><button class="ayaya" id="goA">Llega Ayaya</button></div>
+        <div class="row" style="margin-top:8px"><button id="bOpen">Abrir</button><button id="bClose">Cerrar</button></div>
+      </div>
+      <div class="card">
+        <h2>Medidas (cm)</h2>
+        <label class="sl">Diámetro del plato <span id="vB"></span><input type="range" id="sB" min="12" max="20" step="0.5" value="16"></label>
+        <label class="sl">Ancho de la abertura <span id="vW"></span><input type="range" id="sW" min="10" max="16" step="0.5" value="13"></label>
+        <label class="sl">Altura de la capota <span id="vH"></span><input type="range" id="sH" min="11" max="18" step="0.5" value="14"></label>
+        <label class="ck"><input type="checkbox" id="cT" checked> Capota translúcida</label>
+        <label class="ck"><input type="checkbox" id="cF" checked> Campo de visión de la cámara</label>
+        <p class="note">Medidas estimadas a partir de la foto del producto. Cámbialas por las reales cuando midas.</p>
+      </div>
+      <div class="card">
+        <h2>Piezas</h2>
+        <ul class="legend">
+          <li><i class="sw" style="background:#d9dde2"></i>Dispensador y plato (sin modificar)</li>
+          <li><i class="sw" style="background:#7fb3d5"></i>Capota fija, impresa en 3D</li>
+          <li><i class="sw" style="background:#e8731a"></i>Compuerta curva y brazo, impresos</li>
+          <li><i class="sw" style="background:#2f5fb3"></i>Servo MG90S, eje vertical</li>
+          <li><i class="sw" style="background:#2a2a2a"></i>ESP32-CAM mirando hacia donde llega el gato</li>
+          <li><i class="sw" style="background:#999"></i>Guía inferior para que la compuerta no se tambalee</li>
+        </ul>
+        <p class="note" id="geo"></p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const stage = $('stage'), cv = $('cv');
+const renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, alpha: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.setClearColor(0x000000, 0);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(38, 1, 1, 2000);
+cam.position.set(38, 40, 100);
+const controls = new THREE.OrbitControls(cam, cv);
+controls.target.set(0, 9, 6);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.minDistance = 25; controls.maxDistance = 220;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 0.75));
+const sun = new THREE.DirectionalLight(0xffffff, 0.75);
+sun.position.set(40, 80, 50); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left: -70, right: 70, top: 70, bottom: -70, near: 10, far: 250});
+scene.add(sun);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({opacity: 0.18}));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({color: c, roughness: 0.6, metalness: 0}, o));
+const add = (geo, mat, parent, x = 0, y = 0, z = 0) => {
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+};
+const white = M(0xf4f4f2), grey = M(0xb9bec4), dark = M(0x1c1c1c, {roughness: 0.4});
+const steel = M(0xd5d9de, {metalness: 0.85, roughness: 0.28});
+
+// --- Dispensador (fijo, frente en z=0) ---
+const feeder = new THREE.Group(); scene.add(feeder);
+add(new THREE.BoxGeometry(21, 3, 22), grey, feeder, 0, 1.5, -11);
+add(new THREE.BoxGeometry(20, 16, 20), white, feeder, 0, 11, -10.5);
+const hop = add(new THREE.SphereGeometry(12, 40, 24), white, feeder, 0, 27, -10.5);
+hop.scale.set(0.9, 0.62, 0.9);
+add(new THREE.CylinderGeometry(6, 6, 0.8, 32), grey, feeder, 0, 34.6, -10.5);
+const win = add(new THREE.PlaneGeometry(11, 7), M(0xe9edf1, {transparent: true, opacity: 0.85}), feeder, 0, 27.5, 0.4);
+win.rotation.x = -0.12;
+add(new THREE.PlaneGeometry(13, 5), dark, feeder, 0, 15.5, 0.02);
+add(new THREE.PlaneGeometry(5, 3), M(0x2b2b2b), feeder, 0, 8, 0.03); // salida del pienso
+const kib = new THREE.Group(); feeder.add(kib);
+
+// --- Piezas paramétricas ---
+let P = {bowl: 16, open: 13, h: 14};
+const hood = new THREE.Group(), door = new THREE.Group(), bowlG = new THREE.Group(), camG = new THREE.Group();
+scene.add(hood, door, bowlG, camG);
+const hoodMat = M(0x7fb3d5, {transparent: true, opacity: 0.38, side: THREE.DoubleSide, depthWrite: false});
+const doorMat = M(0xe8731a, {side: THREE.DoubleSide, roughness: 0.5});
+const fovMat = new THREE.MeshBasicMaterial({color: 0xe8731a, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false});
+let geo = {};
+
+function clear(g) { while (g.children.length) { const c = g.children.pop(); c.geometry && c.geometry.dispose(); } }
+
+function build() {
+  [hood, door, bowlG, camG].forEach(clear);
+  const rb = P.bowl / 2, zc = rb - 1.5, R = rb + 2.5, H = P.h;
+  const a = Math.asin(Math.min(0.95, (P.open / 2) / R));
+  const Rd = R + 0.4;
+  geo = {rb, zc, R, H, a, Rd, openAngle: 2 * a + 0.3};
+  // plato
+  add(new THREE.CylinderGeometry(rb + 0.8, rb + 0.8, 2.6, 64), grey, bowlG, 0, 1.3, zc);
+  const prof = [[0, 2.6], [rb - 2.5, 2.6], [rb - 0.6, 3.6], [rb, 6], [rb - 0.3, 6], [rb - 0.9, 3.9], [rb - 2.6, 3], [0, 3]].map(p => new THREE.Vector2(p[0], p[1]));
+  add(new THREE.LatheGeometry(prof, 64), steel, bowlG, 0, 0, zc);
+  // capota: pared con abertura, dintel, techo, guía inferior
+  const wallH = H - 0.5;
+  add(new THREE.CylinderGeometry(R, R, wallH, 96, 1, true, a, Math.PI * 2 - 2 * a), hoodMat, hood, 0, 0.5 + wallH / 2, zc);
+  add(new THREE.CylinderGeometry(R, R, 1.6, 48, 1, true, -a, 2 * a), hoodMat, hood, 0, H - 0.8, zc);
+  add(new THREE.CylinderGeometry(R + 0.2, R + 0.2, 0.4, 96), hoodMat, hood, 0, H + 0.2, zc);
+  const rail = add(new THREE.TorusGeometry(Rd, 0.18, 8, 96), M(0x999999), hood, 0, 0.6, zc);
+  rail.rotation.x = Math.PI / 2;
+  // servo en el techo
+  add(new THREE.BoxGeometry(2.3, 2.6, 1.2), M(0x2f5fb3), hood, 0, H + 1.7, zc - 0.5);
+  // compuerta: pivota en el centro del plato
+  door.position.set(0, 0, zc);
+  const dH = H - 2.2, span = 2 * a + 0.16;
+  add(new THREE.CylinderGeometry(Rd, Rd, dH, 64, 1, true, -span / 2, span), doorMat, door, 0, 0.8 + dH / 2, 0);
+  const armY = H + 3.3;
+  add(new THREE.CylinderGeometry(0.9, 0.9, 0.5, 24), M(0xf2f2f2), door, 0, armY - 0.2, 0);
+  add(new THREE.BoxGeometry(1.2, 0.5, Rd), doorMat, door, 0, armY, Rd / 2);
+  add(new THREE.BoxGeometry(1.2, armY - (0.8 + dH) + 0.25, 0.5), doorMat, door, 0, (armY + 0.8 + dH) / 2, Rd);
+  // ESP32-CAM sobre el techo, inclinada hacia abajo
+  const tilt = 0.45;
+  camG.position.set(0, H + 0.4, zc + R - 2.2);
+  camG.rotation.x = 0;
+  const board = new THREE.Group(); camG.add(board);
+  board.rotation.x = tilt;
+  add(new THREE.BoxGeometry(2.7, 4, 0.5), M(0x2a2a2a), board, 0, 2, 0);
+  const lens = add(new THREE.CylinderGeometry(0.45, 0.45, 0.7, 20), dark, board, 0, 3.1, 0.55);
+  lens.rotation.x = Math.PI / 2;
+  add(new THREE.BoxGeometry(2.4, 0.5, 2.4), M(0x7fb3d5), camG, 0, 0.1, -0.3);
+  const d = 42, half = 0.55;
+  const cone = new THREE.ConeGeometry(d * Math.tan(half), d, 40, 1, true);
+  cone.translate(0, -d / 2, 0);
+  const fov = new THREE.Mesh(cone, fovMat);
+  fov.position.set(0, 3.1, 0.9);
+  fov.rotation.x = -Math.PI / 2; // el cono apunta por el eje del lente
+  fov.visible = $('cF').checked;
+  board.add(fov); geo.fov = fov;
+  door.rotation.y = phi;
+  $('vB').textContent = P.bowl.toFixed(1); $('vW').textContent = P.open.toFixed(1); $('vH').textContent = P.h.toFixed(1);
+  $('geo').textContent = `Capota de ${(2 * R).toFixed(1)} cm de diámetro y ${H.toFixed(1)} cm de alto. La compuerta gira unos ${Math.round(geo.openAngle * 180 / Math.PI)}° para abrir: dentro del rango del MG90S.`;
+}
+
+// --- Gatos ---
+function furTex(kind) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+  const g = c.getContext('2d');
+  let s = kind === 'w' ? 7 : 11; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  if (kind === 'w') {
+    g.fillStyle = '#e8862a'; g.fillRect(0, 0, 256, 128);
+    g.fillStyle = '#c4621a';
+    for (let x = 0; x < 256; x += 22) g.fillRect(x + rnd() * 6, 0, 7 + rnd() * 4, 128);
+    g.fillStyle = '#f6c48a'; g.fillRect(0, 96, 256, 32);
+  } else {
+    g.fillStyle = '#231915'; g.fillRect(0, 0, 256, 128);
+    for (let i = 0; i < 70; i++) {
+      g.fillStyle = ['#c46a2a', '#8a4a22', '#e09a55', '#3a2a22'][Math.floor(rnd() * 4)];
+      g.beginPath(); g.ellipse(rnd() * 256, rnd() * 128, 6 + rnd() * 16, 4 + rnd() * 9, rnd() * 3, 0, 7); g.fill();
+    }
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; return t;
+}
+function makeCat(kind) {
+  const g = new THREE.Group(), fur = new THREE.MeshStandardMaterial({map: furTex(kind), roughness: 0.9});
+  const body = add(new THREE.SphereGeometry(10, 32, 20), fur, g, 0, 15, 4); body.scale.set(0.78, 0.82, 1.65);
+  const hg = new THREE.Group(); hg.position.set(0, 14, -11); g.add(hg); g.userData.head = hg;
+  add(new THREE.CylinderGeometry(2.6, 3.2, 6, 14), fur, hg, 0, 1, -1).rotation.x = 0.5;
+  add(new THREE.SphereGeometry(4.3, 28, 18), fur, hg, 0, 3, -4).scale.set(1, 0.92, 1);
+  add(new THREE.SphereGeometry(1.9, 16, 12), fur, hg, 0, 1.6, -7.8).scale.set(1, 0.7, 0.8);
+  [-2.3, 2.3].forEach(x => { const e = add(new THREE.ConeGeometry(1.5, 3.2, 4), fur, hg, x, 7.2, -4); e.rotation.z = -x * 0.09; });
+  [-1.6, 1.6].forEach(x => add(new THREE.SphereGeometry(0.55, 10, 8), M(kind === 'w' ? 0x2f6b2a : 0xb58a1a, {roughness: 0.2}), hg, x, 3.9, -7.9));
+  [[-4, -8], [4, -8], [-4, 15], [4, 15]].forEach(([x, z]) => add(new THREE.CylinderGeometry(1.4, 1.2, 12, 12), fur, g, x, 6, z));
+  const tail = new THREE.CatmullRomCurve3([[0, 17, 19], [0, 21, 25], [0, 30, 27], [0, 34, 24]].map(p => new THREE.Vector3(...p)));
+  add(new THREE.TubeGeometry(tail, 20, 1.2, 8), fur, g);
+  g.visible = false; scene.add(g); return g;
+}
+const cats = {w: makeCat('w'), a: makeCat('a')};
+const names = {w: 'Wiwi', a: 'Ayaya'};
+
+// --- Estado de la compuerta y simulación ---
+let phi = 0, target = 0, owner = 'w', sim = null, t0 = 0;
+const SPEED = (1000 / 15) * Math.PI / 180; // 1° cada 15 ms, como el firmware
+function setDoor(open) { target = open ? geo.openAngle : 0; }
+function status(t) { $('st2').textContent = t; }
+function visit(k) {
+  Object.values(cats).forEach(c => c.visible = false);
+  const c = cats[k]; c.visible = true; c.position.set(0, 0, 95); c.rotation.y = 0; c.userData.head.rotation.x = 0;
+  setDoor(false); sim = {k, phase: 'walk'}; t0 = performance.now();
+  status(`${names[k]} se acerca`);
+}
+function step(dt, now) {
+  if (Math.abs(target - phi) > 1e-3) phi += Math.sign(target - phi) * Math.min(Math.abs(target - phi), SPEED * dt);
+  door.rotation.y = phi;
+  const deg = Math.round(phi / geo.openAngle * 100);
+  $('st1').innerHTML = 'Compuerta: <b>' + (phi < 0.01 ? 'cerrada' : phi > geo.openAngle - 0.01 ? 'abierta' : (target > phi ? 'abriendo ' : 'cerrando ') + deg + ' %') + '</b>';
+  if (!sim) return;
+  const c = cats[sim.k], hd = c.userData.head, el = (now - t0) / 1000, stopZ = geo.zc + geo.R + 26, eatZ = geo.zc + geo.R + 13.5;
+  const walk = (z, v) => { const dz = z - c.position.z; c.position.z += Math.sign(dz) * Math.min(Math.abs(dz), v * dt); c.position.y = Math.abs(Math.sin(now / 120)) * 0.6 * (Math.abs(dz) > 0.1); return Math.abs(dz) < 0.1; };
+  if (sim.phase === 'walk' && walk(stopZ, 28)) { sim.phase = 'look'; t0 = now; status('La cámara lo ve: reconociendo…'); }
+  else if (sim.phase === 'look' && el > 1.3) {
+    t0 = now;
+    if (sim.k === owner) { sim.phase = 'open'; setDoor(true); status(sim.k === 'w' ? 'Es Wiwi, el dueño: abre' : 'Es Ayaya, la dueña: abre'); }
+    else { sim.phase = 'deny'; status(`Es ${names[sim.k]}: no es su comedero, sigue cerrado`); }
+  }
+  else if (sim.phase === 'open' && phi >= geo.openAngle - 0.01) { hd.rotation.x = Math.max(-1.2, hd.rotation.x - dt * 1.2); if (walk(eatZ, 14)) { sim.phase = 'eat'; t0 = now; status(`${names[sim.k]} come`); } }
+  else if (sim.phase === 'eat') { hd.rotation.x = -1.2 + Math.sin(now / 160) * 0.08; if (el > 3) { sim.phase = 'leave'; t0 = now; status(`${names[sim.k]} se va; la compuerta se cierra tras unos segundos`); } }
+  else if (sim.phase === 'deny' && el > 2.2) { sim.phase = 'leave'; t0 = now; status(`${names[sim.k]} se rinde y se va`); }
+  else if (sim.phase === 'leave') {
+    hd.rotation.x = Math.min(0, hd.rotation.x + dt * 1.5);
+    if (hd.rotation.x < -0.3 && c.rotation.y === 0) { walk(stopZ, 14); return; }
+    c.rotation.y = Math.min(Math.PI, c.rotation.y + dt * 3);
+    if (c.rotation.y >= Math.PI && walk(110, 30)) { c.visible = false; sim = null; setDoor(false); status('Esperando gato'); }
+    if (el > 1.5 && target > 0) setDoor(false);
+  }
+}
+
+// --- Controles ---
+const own = k => { owner = k; $('ownW').setAttribute('aria-pressed', k === 'w'); $('ownA').setAttribute('aria-pressed', k === 'a'); };
+$('ownW').onclick = () => own('w'); $('ownA').onclick = () => own('a');
+$('goW').onclick = () => visit('w'); $('goA').onclick = () => visit('a');
+$('bOpen').onclick = () => { sim = null; Object.values(cats).forEach(c => c.visible = false); setDoor(true); status('Apertura manual (/open)'); };
+$('bClose').onclick = () => { sim = null; Object.values(cats).forEach(c => c.visible = false); setDoor(false); status('Cierre manual (/close)'); };
+[['sB', 'bowl'], ['sW', 'open'], ['sH', 'h']].forEach(([id, k]) => $(id).oninput = e => { P[k] = +e.target.value; build(); target = target > 0 ? geo.openAngle : 0; phi = Math.min(phi, geo.openAngle); });
+$('cT').onchange = e => { hoodMat.opacity = e.target.checked ? 0.38 : 1; hoodMat.depthWrite = !e.target.checked; hoodMat.needsUpdate = true; };
+$('cF').onchange = e => { geo.fov.visible = e.target.checked; };
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); cam.aspect = w / h;
+  cam.position.setLength(w < 560 ? 135 : 110);
+  cam.updateProjectionMatrix();
+}
+const ro = new ResizeObserver(resize); ro.observe(stage);
+build(); resize();
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  step(dt, now); controls.update(); renderer.render(scene, cam);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+setTimeout(() => { if (!sim && phi === 0) visit('w'); }, 900);
+}
+</script>
+</body></html>

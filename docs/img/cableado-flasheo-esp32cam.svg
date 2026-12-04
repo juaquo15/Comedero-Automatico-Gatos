@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 505" width="900" height="505" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <rect width="900" height="505" rx="18" fill="#ffffff"/>
+  <text x="32" y="44" font-size="22" font-weight="700" fill="#141414">2 · Grabar la ESP32-CAM usando el UNO como adaptador USB</text>
+  <text x="32" y="70" font-size="14" fill="#5c5c5c">El puente RESET–GND deja dormido al chip del UNO: su chip USB habla directo con la ESP32-CAM.</text>
+  <!-- USB -->
+  <rect x="14" y="235" width="50" height="40" rx="4" fill="#9aa3ad"/>
+  <text x="34" y="260" font-size="12" font-weight="700" text-anchor="middle" fill="#ffffff">USB</text>
+  <!-- UNO -->
+  <rect x="60" y="100" width="290" height="320" rx="14" fill="#0d7c8c"/>
+  <text x="90" y="140" font-size="20" font-weight="700" fill="#ffffff">Arduino UNO R3</text>
+  <text x="90" y="162" font-size="13" fill="#cdeef2">solo como USB-serial</text>
+  <g font-size="15" font-weight="700" fill="#ffffff" text-anchor="end">
+    <text x="322" y="185">GND</text><text x="322" y="225">RESET</text><text x="322" y="275">5V</text><text x="322" y="315">GND</text><text x="322" y="355">0 · RX</text><text x="322" y="395">1 · TX</text>
+  </g>
+  <g fill="#1b1b1b"><rect x="336" y="170" width="20" height="20" rx="3"/><rect x="336" y="210" width="20" height="20" rx="3"/><rect x="336" y="260" width="20" height="20" rx="3"/><rect x="336" y="300" width="20" height="20" rx="3"/><rect x="336" y="340" width="20" height="20" rx="3"/><rect x="336" y="380" width="20" height="20" rx="3"/></g>
+  <path d="M356 180 C392 180 392 220 356 220" stroke="#7b3fb5" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <text x="400" y="205" font-size="13" fill="#7b3fb5" font-weight="700">puente RESET–GND</text>
+  <!-- wires -->
+  <g stroke-width="7" stroke-linecap="round" fill="none">
+    <path d="M356 270 H580" stroke="#d62828"/>
+    <path d="M356 310 H580" stroke="#222222"/>
+    <path d="M356 350 H580" stroke="#2a9d4b"/>
+    <path d="M356 390 H580" stroke="#2f6fd6"/>
+  </g>
+  <g font-size="13" fill="#141414"><text x="420" y="261">5V</text><text x="420" y="301">GND</text><text x="420" y="341">0 RX → U0R</text><text x="420" y="381">1 TX → U0T</text></g>
+  <!-- ESP32-CAM -->
+  <rect x="600" y="150" width="220" height="290" rx="10" fill="#1d1d1f"/>
+  <rect x="670" y="160" width="80" height="56" rx="6" fill="#2b2b2e"/>
+  <circle cx="710" cy="188" r="19" fill="#0e0e10" stroke="#555" stroke-width="3"/><circle cx="703" cy="182" r="5" fill="#3d5a80"/>
+  <text x="710" y="240" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">ESP32-CAM</text>
+  <text x="710" y="257" font-size="12" fill="#b0b0b0" text-anchor="middle">AI-Thinker</text>
+  <g font-size="15" font-weight="700" fill="#ffffff"><text x="628" y="275">5V</text><text x="628" y="315">GND</text><text x="628" y="355">U0R</text><text x="628" y="395">U0T</text></g>
+  <g fill="#c9a227"><rect x="580" y="260" width="20" height="20" rx="3"/><rect x="580" y="300" width="20" height="20" rx="3"/><rect x="580" y="340" width="20" height="20" rx="3"/><rect x="580" y="380" width="20" height="20" rx="3"/></g>
+  <!-- IO0 jumper on right side -->
+  <g font-size="15" font-weight="700" fill="#ffffff" text-anchor="end"><text x="792" y="355">IO0</text><text x="792" y="395">GND</text></g>
+  <g fill="#c9a227"><rect x="820" y="340" width="20" height="20" rx="3"/><rect x="820" y="380" width="20" height="20" rx="3"/></g>
+  <path d="M840 350 C872 350 872 390 840 390" stroke="#e8731a" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <text x="876" y="464" font-size="13" fill="#e8731a" font-weight="700" text-anchor="end">puente IO0–GND: solo para grabar</text>
+  <text x="32" y="490" font-size="13" fill="#5c5c5c">Sin cruzar: D0 a U0R y D1 a U0T. Guíate por los nombres impresos en la placa.</text>
+</svg>

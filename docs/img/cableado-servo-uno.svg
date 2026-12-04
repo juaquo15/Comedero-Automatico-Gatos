@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" width="800" height="360" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <rect width="800" height="360" rx="18" fill="#ffffff"/>
+  <text x="32" y="44" font-size="22" font-weight="700" fill="#141414">1 · Probar el servo con el UNO</text>
+  <text x="32" y="70" font-size="14" fill="#5c5c5c">uno-servo-test/ · comandos por serial a 115200 baudios: a90, s20, d, ?</text>
+  <!-- USB -->
+  <rect x="14" y="165" width="50" height="40" rx="4" fill="#9aa3ad"/>
+  <text x="34" y="190" font-size="12" font-weight="700" text-anchor="middle" fill="#ffffff">USB</text>
+  <!-- UNO -->
+  <rect x="60" y="100" width="290" height="220" rx="14" fill="#0d7c8c"/>
+  <rect x="60" y="100" width="290" height="220" rx="14" fill="none" stroke="#095e6a" stroke-width="2"/>
+  <text x="90" y="140" font-size="20" font-weight="700" fill="#ffffff">Arduino UNO R3</text>
+  <text x="90" y="162" font-size="13" fill="#cdeef2">chip USB FT232R</text>
+  <rect x="110" y="200" width="70" height="70" rx="4" fill="#1b1b1b"/>
+  <text x="145" y="240" font-size="11" text-anchor="middle" fill="#bbbbbb">328P</text>
+  <!-- pins -->
+  <g font-size="15" font-weight="700" fill="#ffffff" text-anchor="end">
+    <text x="322" y="189">GND</text><text x="322" y="234">5V</text><text x="322" y="279">9</text>
+  </g>
+  <g fill="#1b1b1b"><rect x="336" y="174" width="20" height="20" rx="3"/><rect x="336" y="219" width="20" height="20" rx="3"/><rect x="336" y="264" width="20" height="20" rx="3"/></g>
+  <!-- wires -->
+  <g stroke-width="7" stroke-linecap="round" fill="none">
+    <path d="M356 184 H540" stroke="#6b3e1f"/>
+    <path d="M356 229 H540" stroke="#d62828"/>
+    <path d="M356 274 H540" stroke="#f08a24"/>
+  </g>
+  <g font-size="13" fill="#141414"><text x="400" y="174">marrón · GND</text><text x="400" y="219">rojo · 5V</text><text x="400" y="264">naranja · señal</text></g>
+  <!-- servo -->
+  <rect x="540" y="168" width="22" height="122" rx="4" fill="#1b1b1b"/>
+  <rect x="566" y="150" width="200" height="158" rx="12" fill="#2f5fb3"/>
+  <circle cx="712" cy="229" r="26" fill="#f4f4f4"/><rect x="660" y="222" width="104" height="14" rx="7" fill="#f4f4f4"/>
+  <circle cx="712" cy="229" r="7" fill="#9aa3ad"/>
+  <text x="586" y="186" font-size="18" font-weight="700" fill="#ffffff">MG90S</text>
+  <text x="586" y="206" font-size="13" fill="#d6e2fb">servo</text>
+  <text x="32" y="345" font-size="13" fill="#5c5c5c">5V y GND están en la tira de alimentación del UNO; el pin 9, en la tira digital.</text>
+</svg>

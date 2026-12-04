@@ -1,0 +1,20 @@
+# Servicio de usuario de systemd para el homelab.
+# Instalar:
+#   mkdir -p ~/.config/systemd/user && cp comedero-collector.service ~/.config/systemd/user/
+#   (ajusta WorkingDirectory, ExecStart y --url)
+#   systemctl --user daemon-reload && systemctl --user enable --now comedero-collector
+#   loginctl enable-linger $USER   # para que siga corriendo sin sesión abierta
+#   journalctl --user -u comedero-collector -f
+[Unit]
+Description=Collector de fotos del comedero (ESP32-CAM)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=%h/comedero
+ExecStart=/usr/bin/python3 %h/comedero/collector.py --url http://192.168.1.212 --intervalo 30 --solo-cambios --salida %h/comedero/fotos
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=default.target
